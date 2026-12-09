@@ -1,6 +1,6 @@
 import {
     action, label, link, localDate, node, pill, renderCondition, renderCosts,
-    renderHistory, renderMetrics, renderObservations,
+    renderHistory, renderMetrics, renderObservations, renderOrderCheck,
 } from "./display.js";
 import { renderSample } from "./drilldown.js";
 
@@ -135,7 +135,10 @@ function renderCollector(view) {
     const target = byId("collector");
     const next = view.next;
     if (next.state === "ready") {
-        const issue = action("Issue " + next.arm + " ticket", () => perform(async () => {
+        const buttonName = next.order
+            ? "Issue " + next.arm + " ticket · " + label(next.order) + " · " + label(next.order_position)
+            : "Issue " + next.arm + " ticket";
+        const issue = action(buttonName, () => perform(async () => {
             await request("/api/claim/" + view.plan.id, {});
             await refresh();
         }));
@@ -183,6 +186,7 @@ function renderReview(view) {
     const counts = report.samples.preferred?.counts || { reference: 0, candidate: 0 };
     byId("cohort-count").textContent = counts.reference + " reference / " + counts.candidate + " candidate";
     renderDecision(view);
+    renderOrderCheck(byId("order-check"), view);
     renderMetrics(byId("metrics"), report.metrics);
     renderCondition(byId("condition"), report.samples);
     renderObservations(byId("observations"), view, withdraw, inspect);
@@ -295,6 +299,7 @@ async function createExperiment(event) {
         for (const key of ["size", "minimum", "seed", "timeout"]) {
             options[key] = Number(form.get(key));
         }
+        options.order_recheck = form.get("order_recheck") === "on";
         options.budget = Object.fromEntries(state.catalog.metrics.map(({ key }) => [key, {
             absolute: Number(form.get(key + "_absolute")),
             relative: Number(form.get(key + "_relative")),

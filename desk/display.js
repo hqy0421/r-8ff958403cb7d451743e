@@ -12,6 +12,10 @@ const word = {
     within: "Within budget",
     over: "Over budget",
     unmeasured: "Waiting for evidence",
+    reference_first: "Reference runs first",
+    candidate_first: "Candidate runs first",
+    first: "First arm",
+    second: "Second arm",
 };
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {
@@ -122,6 +126,54 @@ export function renderMetrics(target, metrics) {
     ));
 }
 
+export function renderOrderCheck(target, view) {
+    const panel = document.getElementById("order-panel");
+    const report = view.assessment;
+    if (!report.order_recheck || !Array.isArray(report.order_reports)) {
+        if (panel) {
+            panel.hidden = true;
+        }
+        target.replaceChildren();
+        return;
+    }
+    panel.hidden = false;
+    const cards = report.order_reports.map((order) => {
+        const card = node("div", "order-card " + order.outcome);
+        const head = node("div", "order-head");
+        head.append(node("strong", null, label(order.order)), pill(order.outcome));
+        card.append(head);
+        card.append(node("p", "subtle",
+            order.sequence[0] + " first → " + order.sequence[1] + " second · "
+            + order.counts.reference + " reference / " + order.counts.candidate + " candidate"));
+        const rows = order.metrics.map((item) => {
+            const digits = item.unit === "B" ? 0 : 2;
+            return [
+                item.title,
+                num(item.reference.median, item.unit, digits),
+                num(item.candidate.median, item.unit, digits),
+                num(item.limit, item.unit, digits),
+                pill(item.state),
+            ];
+        });
+        card.append(table(["Measure", "Reference median", "Candidate median", "Candidate limit", "Result"], rows));
+        if (order.outcome === "insufficient") {
+            const need = Object.entries(order.missing || {})
+                .filter(([, count]) => count > 0)
+                .map(([arm, count]) => count + " more " + arm)
+                .join(", ");
+            if (need) {
+                card.append(node("p", "order-need", "Still needed in this order: " + need));
+            }
+        }
+        if (order.outcome === "regression") {
+            card.append(node("p", "order-block",
+                "This order is stably over budget and blocks the channel cutover."));
+        }
+        return card;
+    });
+    target.replaceChildren(...cards);
+}
+
 function omissionDetail(observation, omission, canWithdraw) {
     const detail = node("div", "stat");
     detail.append(pill(observation.status));
@@ -150,6 +202,10 @@ export function renderObservations(target, view, onWithdraw, onInspect) {
         const identity = node("div", "stat");
         identity.append(action("Round " + observation.round, () => onInspect(observation), "text-button"));
         identity.append(node("small", null, observation.arm + " · " + observation.build));
+        if (observation.order) {
+            identity.append(node("small", null,
+                label(observation.order) + " · " + label(observation.order_position)));
+        }
         return [
             identity, omissionDetail(observation, omission, onWithdraw),
             num(cost?.elapsed, "ms"), num(cost?.compute, "ms"), num(cost?.blocking, "ms"),

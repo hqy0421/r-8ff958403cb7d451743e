@@ -7,5 +7,6 @@
   "seed": 71,
   "minimum": 3,
   "attempt_limit": 18,
-  "timeout": 45
+  "timeout": 45,
+  "order_recheck": true
 }

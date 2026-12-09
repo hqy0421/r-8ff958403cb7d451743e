@@ -524,3 +524,53 @@ summary {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+.check-line {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 12px 0;
+    font-size: .9rem;
+    color: var(--ink-light);
+}
+.check-line input {
+    margin-top: 3px;
+    flex: none;
+}
+.order-card {
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: var(--warm);
+}
+.order-card.eligible {
+    border-left-color: var(--green);
+}
+.order-card.regression {
+    border-left-color: var(--red);
+    background: var(--red-light);
+}
+.order-card.insufficient {
+    border-left-color: var(--amber);
+    background: var(--amber-light);
+}
+.order-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+.order-card .subtle {
+    margin-bottom: 8px;
+}
+.order-need, .order-block {
+    margin-top: 8px;
+    font-size: .86rem;
+}
+.order-block {
+    color: var(--red);
+    font-weight: 600;
+}

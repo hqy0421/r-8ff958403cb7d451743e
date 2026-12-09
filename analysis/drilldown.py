@@ -119,7 +119,8 @@ def inspect_ticket(plan, ticket):
     return {
         "ticket": {key: ticket[key] for key in (
             "id", "experiment", "arm", "ordinal", "round", "status", "note",
-        )},
+            "order", "order_position", "position", "sequence",
+        ) if key in ticket},
         "recipe": ticket["recipe"],
         "scene": scene_for(ticket["scene"]).document(),
         "build": build_for(ticket["build"]).document(),

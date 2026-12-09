@@ -4,6 +4,7 @@ from analysis.cohorts import select_cohort
 from evidence.contract import Conflict, object_record
 from evidence.timing import read_sample
 from lab.plan import ARMS, bounded_text, issue_ticket, utc_now
+from release.orders import order_collection_plan
 
 
 def expire_tickets(session, experiment, now):
@@ -19,6 +20,8 @@ def expire_tickets(session, experiment, now):
 
 
 def collection_plan(plan, tickets):
+    if plan.get("order_recheck"):
+        return order_collection_plan(plan, tickets)
     live = next((item for item in tickets if item["status"] == "leased"), None)
     selection = select_cohort(plan, tickets)
     deficits = selection.uncovered(plan["minimum"])
@@ -52,11 +55,23 @@ def claim_sample(store, experiment, now=None):
         schedule = collection_plan(plan, tickets)
         ticket = None
         if schedule["state"] == "ready":
-            ticket = issue_ticket(plan, schedule["arm"], len(tickets), now)
+            ticket = issue_ticket(
+                plan,
+                schedule["arm"],
+                len(tickets),
+                now,
+                order=schedule.get("order"),
+                position=schedule.get("order_position"),
+            )
             session.add_ticket(ticket)
-            session.event(experiment, utc_now(), "claimed", {
+            event_detail = {
                 "sample": ticket["id"], "arm": ticket["arm"], "round": ticket["round"],
-            })
+            }
+            if ticket.get("order"):
+                event_detail["order"] = ticket["order"]
+                event_detail["order_position"] = ticket["order_position"]
+                event_detail["sequence"] = ticket["sequence"]
+            session.event(experiment, utc_now(), "claimed", event_detail)
         return {"schedule": schedule, "ticket": ticket}
 
 

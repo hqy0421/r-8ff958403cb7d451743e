@@ -98,6 +98,9 @@ def describe_sample(ticket):
         key: ticket[key]
         for key in ("id", "arm", "build", "status", "ordinal", "round", "note")
     }
+    for key in ("order", "order_key", "order_position", "position", "position_index", "sequence"):
+        if key in ticket:
+            description[key] = ticket[key]
     if ticket["payload"] is not None:
         payload = ticket["payload"]
         description.update({

@@ -50,8 +50,34 @@ def show_review(view):
     skipped = report["samples"]["omitted"]
     if skipped:
         print(f"Outside comparison: {len(skipped)} attempts. Inspect with review --json.")
+    if report.get("order_recheck"):
+        print("Order re-verification (each execution order must pass separately):")
+        for order in report.get("order_reports", []):
+            counts = order["counts"]
+            print(
+                f"  {order['order']:<18} {order['outcome'].upper():<12} "
+                f"reference {counts['reference']} / candidate {counts['candidate']}"
+            )
+            for row in order["metrics"]:
+                if row["state"] == "over":
+                    print(
+                        f"      OVER {row['key']}: candidate median "
+                        f"{measurement(row['candidate']['median'], METRICS[row['key']].precision)} "
+                        f"> limit {measurement(row['limit'], METRICS[row['key']].precision)}"
+                    )
+            if order["outcome"] == "insufficient":
+                need = ", ".join(
+                    f"{arm} x{order['missing'][arm]}"
+                    for arm in ("reference", "candidate") if order["missing"][arm]
+                )
+                print(f"      still missing: {need}")
     if next_step["arm"]:
-        print(f"Collect next: {next_step['arm']} ({next_step['remaining']} slots left)")
+        where = next_step.get("order")
+        position = next_step.get("order_position")
+        target = next_step["arm"]
+        if where and position:
+            target = f"{next_step['arm']} ({where} · {position} arm)"
+        print(f"Collect next: {target} ({next_step['remaining']} slots left)")
     elif next_step["state"] == "exhausted":
         print("No collection slots remain. Review the omitted samples before starting again.")
 
@@ -82,6 +108,10 @@ def experiment_arguments(parser):
     parser.add_argument("--minimum", type=int)
     parser.add_argument("--attempt-limit", type=int)
     parser.add_argument("--timeout", type=int)
+    parser.add_argument(
+        "--order-recheck", action="store_true", default=None,
+        help="Require both build-first execution orders to be measured and pass separately",
+    )
 
 
 def read_options(args):
@@ -91,7 +121,7 @@ def read_options(args):
         if not isinstance(result, dict):
             raise ValueError("Expected a JSON configuration object")
     for key in ("title", "scene", "reference", "candidate", "size", "seed",
-                "minimum", "attempt_limit", "timeout"):
+                "minimum", "attempt_limit", "timeout", "order_recheck"):
         value = getattr(args, key)
         if value is not None:
             result[key] = value

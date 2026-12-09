@@ -3,7 +3,7 @@ import time
 from analysis.comparison import evaluate
 from evidence.contract import Conflict
 from lab.catalog import scene_recipe
-from lab.plan import check_channel, utc_now
+from lab.plan import ARMS, check_channel, utc_now
 from release.collection import expire_tickets
 
 
@@ -26,9 +26,33 @@ def channel_head(session, channel):
     }
 
 
+def _order_receipt(order):
+    preferred = order["samples"]["preferred"]
+    return {
+        "outcome": order["outcome"],
+        "reason": order["reason"],
+        "first_arm": order["first_arm"],
+        "second_arm": order["second_arm"],
+        "sequence": order["sequence"],
+        "counts": order["counts"],
+        "sample_ids": preferred["samples"] if preferred else {arm: [] for arm in ARMS},
+        "condition": preferred["conditions"] if preferred else None,
+        "exceeded": order["exceeded"],
+        "metrics": {
+            item["key"]: {
+                "median": item["candidate"]["median"],
+                "reference": item["reference"]["median"],
+                "limit": item["limit"],
+                "state": item["state"],
+            }
+            for item in order["metrics"]
+        },
+    }
+
+
 def receipt(report):
     preferred = report["samples"]["preferred"]
-    return {
+    result = {
         "scene": report["scene"],
         "reference": report["reference"],
         "candidate": report["candidate"],
@@ -43,6 +67,14 @@ def receipt(report):
             for item in report["metrics"]
         },
     }
+    if report.get("order_recheck"):
+        result["order_recheck"] = True
+        result["order_outcomes"] = report.get("order_outcomes", {})
+        result["orders"] = {
+            order["order"]: _order_receipt(order)
+            for order in report["order_reports"]
+        }
+    return result
 
 
 def promote(store, experiment, channel, revision):

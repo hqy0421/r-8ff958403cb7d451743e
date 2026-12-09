@@ -43,4 +43,15 @@ Each capture tab loads the ticket recipe from the service. From the measured sta
 
 The current comparison chooses the largest supported group of comparable observations that has coverage of both arms. Its release calculation uses each arm's median and the configured absolute plus percentage margin. The review shows alternative groups, omitted attempts and the per-arm range of observations. Timeouts remain recorded. A fresh Chrome profile per automatic run is used to keep the local cold-loading workflow reproducible. Manual collecting uses the currently active browser conditions.
 
+## Order-aware re-verification
+
+A measurement can depend on which build runs first in the same experiment: the candidate may look fine after the reference has run but be clearly slower when it leads (cold module loading and first-run indexing). Pooling both sequences into one median can hide that effect and still allow a cutover.
+
+Register an experiment with `"order_recheck": true` (the bundled `samples/dispatch.json` enables it, and `desk.cli create`/`demo` accept `--order-recheck`). Collection then tags every ticket with its order (`reference_first` or `candidate_first`) and position (`first`/`second`). Each order needs the planned `minimum` comparable observations on **both arms inside that order**, and promotion re-evaluates the experiment separately for each order:
+
+- Collection fills the reference-first order first, then the candidate-first order. When only one order is complete, the next claim always issues the first (leading) arm of the missing order; if that attempt fails, expires or is disconnected, the same leading arm is offered again on the next claim until it completes.
+- Failed, timed-out, withdrawn or disconnected measurements never count toward any order's quota, and one order's completed samples can never fill another order's quota.
+- An order whose covered median exceeds the release margin is a stable regression and blocks promotion; the channel cuts over only when **both** orders are independently `eligible`. The promotion receipt records each order's sample ids, medians, limits and verdict.
+
+Experiments without the switch keep the original pooled scheduling and decision behavior.
 The sample configurations and browser probe run only the bundled dispatch application. The probe uses actual Chromium observations for three scenes and opens the promoted and reverted pages in Chromium to verify the active build.

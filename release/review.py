@@ -50,6 +50,8 @@ def experiment_listing(store):
                 "samples": report["attempts"],
                 "outcome": report["outcome"],
                 "missing": report["missing"],
+                "order_recheck": bool(plan.get("order_recheck")),
+                "order_outcomes": report.get("order_outcomes", {}),
             })
         heads = [channel_head(session, name) for name in ("trial", "stable")]
     return {

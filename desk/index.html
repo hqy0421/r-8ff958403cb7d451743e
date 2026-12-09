@@ -47,6 +47,13 @@
                     <a id="export" class="button" download>Download evidence</a>
                 </header>
                 <section id="decision" class="decision" aria-label="Current decision"></section>
+                <section id="order-panel" class="panel" hidden aria-labelledby="order-title">
+                    <div class="section-head">
+                        <h2 id="order-title">Order re-verification</h2>
+                        <span class="subtle">Both build-first orders must pass separately</span>
+                    </div>
+                    <div id="order-check"></div>
+                </section>
                 <section class="panel" aria-labelledby="budget-title">
                     <div class="section-head">
                         <h2 id="budget-title">Release budgets</h2>
@@ -93,6 +100,10 @@
                 <label>Data seed <input name="seed" type="number" value="71" min="1" max="2147483646" required></label>
                 <label>Ticket duration (seconds) <input name="timeout" type="number" value="35" min="5" max="180" required></label>
             </div>
+            <label class="check-line">
+                <input type="checkbox" name="order_recheck" id="order-recheck" checked>
+                <span>Order-aware re-verification — measure both <strong>reference first</strong> and <strong>candidate first</strong> sequences; the channel cuts over only when each order passes its own budget.</span>
+            </label>
             <details>
                 <summary>Specify release budgets</summary>
                 <div id="budgets"></div>

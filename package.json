@@ -1,0 +1,15 @@
+{
+  "name": "release-sample",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python tools/build.py",
+    "test": "python -m unittest discover -s tests -p test_*.py && node --test tests/specimens.test.js",
+    "test:browser": "python -m tests.browser_probe"
+  },
+  "engines": {
+    "node": ">=20",
+    "python": ">=3.10"
+  }
+}

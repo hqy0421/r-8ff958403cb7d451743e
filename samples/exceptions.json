@@ -1,0 +1,9 @@
+{
+  "title": "Western overdue consignments",
+  "scene": "exceptions",
+  "reference": "classic",
+  "candidate": "indexed",
+  "size": 12000,
+  "seed": 392,
+  "minimum": 3
+}

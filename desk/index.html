@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ReleaseSample · Dispatch lab</title>
+    <link rel="stylesheet" href="/assets/desk/styles.css">
+    <script type="module" src="/assets/desk/workbench.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="wrap brand">
+            <a href="/">ReleaseSample</a>
+            <span>Dispatch lab</span>
+        </div>
+    </header>
+    <main class="wrap desktop">
+        <aside class="rail">
+            <section aria-labelledby="channel-title">
+                <div class="section-head">
+                    <h2 id="channel-title">Preview channels</h2>
+                </div>
+                <div id="channels"></div>
+            </section>
+            <section class="queue" aria-labelledby="queue-title">
+                <div class="section-head">
+                    <h2 id="queue-title">Experiments</h2>
+                    <button id="open-create" class="icon-button" aria-label="New experiment">+</button>
+                </div>
+                <div id="experiments"></div>
+            </section>
+        </aside>
+        <div class="workspace">
+            <p id="notice" class="notice" role="status" hidden></p>
+            <section id="empty" class="empty">
+                <h1>Which build should ship?</h1>
+                <p>Measure the same dispatch operation in two builds and review the evidence before switching a preview channel.</p>
+                <button id="empty-create" class="primary">Register an experiment</button>
+            </section>
+            <article id="review" hidden>
+                <header class="review-header">
+                    <div>
+                        <p class="eyebrow" id="scene-name"></p>
+                        <h1 id="experiment-title"></h1>
+                        <p class="subtitle" id="comparison-path"></p>
+                    </div>
+                    <a id="export" class="button" download>Download evidence</a>
+                </header>
+                <section id="decision" class="decision" aria-label="Current decision"></section>
+                <section class="panel" aria-labelledby="budget-title">
+                    <div class="section-head">
+                        <h2 id="budget-title">Release budgets</h2>
+                        <span id="cohort-count" class="subtle"></span>
+                    </div>
+                    <div id="metrics" class="table-scroll"></div>
+                </section>
+                <section class="panel" aria-labelledby="observations-title">
+                    <div class="section-head">
+                        <h2 id="observations-title">Collected samples</h2>
+                        <div id="collector"></div>
+                    </div>
+                    <div id="condition" class="condition"></div>
+                    <div id="observations" class="table-scroll"></div>
+                </section>
+                <section class="panel" aria-labelledby="cost-title">
+                    <div class="section-head">
+                        <h2 id="cost-title">Browser costs</h2>
+                        <label for="cost-arm" class="sr-only">Build for browser costs</label>
+                        <select id="cost-arm">
+                            <option value="reference">Reference</option>
+                            <option value="candidate">Candidate</option>
+                        </select>
+                    </div>
+                    <div id="costs"></div>
+                </section>
+            </article>
+        </div>
+    </main>
+    <dialog id="create">
+        <form id="create-form">
+            <div class="section-head">
+                <h2>Register an experiment</h2>
+                <button type="button" id="close-create" class="icon-button" aria-label="Close form">×</button>
+            </div>
+            <label>Title <input name="title" maxlength="90" placeholder="December dispatch release"></label>
+            <label>Browser scenario <select name="scene" id="scenes"></select></label>
+            <p id="scene-description" class="subtle"></p>
+            <div class="form-grid">
+                <label>Reference build <select name="reference" id="reference"></select></label>
+                <label>Candidate build <select name="candidate" id="candidate"></select></label>
+                <label>Consignments <input name="size" type="number" value="2400" min="40" max="40000" required></label>
+                <label>Minimum per arm <input name="minimum" type="number" value="3" min="1" max="40" required></label>
+                <label>Data seed <input name="seed" type="number" value="71" min="1" max="2147483646" required></label>
+                <label>Ticket duration (seconds) <input name="timeout" type="number" value="35" min="5" max="180" required></label>
+            </div>
+            <details>
+                <summary>Specify release budgets</summary>
+                <div id="budgets"></div>
+            </details>
+            <p class="form-error" id="create-error" role="alert" hidden></p>
+            <footer class="dialog-footer">
+                <button type="submit" class="primary">Register</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog id="sample" class="trace-dialog">
+        <div class="section-head">
+            <h2 id="sample-title">Sample details</h2>
+            <button id="close-sample" class="icon-button" aria-label="Close sample">×</button>
+        </div>
+        <div id="sample-contents"></div>
+    </dialog>
+    <dialog id="history">
+        <div class="section-head">
+            <h2 id="history-title">Channel history</h2>
+            <button id="close-history" class="icon-button" aria-label="Close history">×</button>
+        </div>
+        <div id="history-contents"></div>
+        <footer class="dialog-footer" id="history-actions"></footer>
+    </dialog>
+</body>
+</html>
